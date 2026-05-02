@@ -1,0 +1,14 @@
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\bin\Debug\net8.0\Life.exe
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\bin\Debug\net8.0\Life.deps.json
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\bin\Debug\net8.0\Life.runtimeconfig.json
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\bin\Debug\net8.0\Life.dll
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\bin\Debug\net8.0\Life.pdb
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\obj\Debug\net8.0\Life.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\obj\Debug\net8.0\Life.AssemblyInfoInputs.cache
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\obj\Debug\net8.0\Life.AssemblyInfo.cs
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\obj\Debug\net8.0\Life.csproj.CoreCompileInputs.cache
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\obj\Debug\net8.0\Life.dll
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\obj\Debug\net8.0\refint\Life.dll
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\obj\Debug\net8.0\Life.pdb
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\obj\Debug\net8.0\Life.genruntimeconfig.cache
+C:\Users\home\Desktop\mod-lab05-life-b11\Life\obj\Debug\net8.0\ref\Life.dll
