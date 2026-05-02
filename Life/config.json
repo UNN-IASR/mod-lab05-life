@@ -1,0 +1,11 @@
+{
+  "Width": 50,
+  "Height": 20,
+  "CellSize": 1,
+  "DefaultDensity": 0.5,
+  "MaxGenerations": 500,
+  "StabilityWindow": 10,
+  "SavePath": "Data/save.txt",
+  "DataDir": "Data",
+  "PresetsDir": "Data/Presets"
+}
