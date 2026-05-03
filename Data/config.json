@@ -1,0 +1,21 @@
+{
+    "startsAmount": 10,
+    "fieldWidth": 50,
+    "fieldHeight": 30,
+    "cellSize": 1,
+    "liveDensity": 0.5,
+    "aliveChar": "#",
+    "deadChar": "-",
+    "patternsPaths": {
+        "blinker": "../Data/blinker.json",
+        "glider": "../Data/glider.json",
+        "block": "../Data/block.json",
+        "spaceship": "../Data/spaceship.json",
+        "beacon": "../Data/beacon.json",
+        "beehive": "../Data/beehive.json",
+        "boat": "../Data/boat.json",
+        "toad": "../Data/toad.json",
+        "pulsar": "../Data/pulsar.json"
+    },
+    "stableAmount": 5
+}
