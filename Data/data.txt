@@ -1,0 +1,10 @@
+Density	GenerationsToStable	FinalAliveCount
+0,1	78	34
+0,2	751	44
+0,3	237	24
+0,4	703	10
+0,5	863	20
+0,6	311	30
+0,7	96	10
+0,8	1	0
+0,9	1000	0
