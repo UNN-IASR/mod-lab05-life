@@ -39,7 +39,7 @@ namespace cli_life
         {
             if (Cells.Count == 0) return 0;
             int minY = Cells.Min(c => c.y);
-            int maxY = Cells.Max(c => c.y);
+            int maxY = Cells.Max(c => c.y); 
             return maxY - minY + 1;
         }
 
