@@ -88,7 +88,7 @@ namespace cli_life
             }
         }
 
-        
+        // --- Новый: Сохранение состояния ---
         public void SaveState(string filename)
         {
             using (StreamWriter sw = new StreamWriter(filename))
@@ -102,6 +102,7 @@ namespace cli_life
             }
         }
 
+        // --- Новый: Загрузка состояния ---
         public void LoadState(string filename)
         {
             if (!File.Exists(filename))
@@ -109,15 +110,11 @@ namespace cli_life
 
             string[] lines = File.ReadAllLines(filename);
             for (int y = 0; y < Math.Min(Rows, lines.Length); y++)
-            {
                 for (int x = 0; x < Math.Min(Columns, lines[y].Length); x++)
-                {
                     Cells[x, y].IsAlive = lines[y][x] == '1';
-                }
-            }
         }
 
-        
+        // --- Новый: Загрузка фигуры из файла ---
         public void LoadFigureFromFile(string filename, int startX, int startY)
         {
             if (!File.Exists(filename))
@@ -125,7 +122,6 @@ namespace cli_life
 
             string[] lines = File.ReadAllLines(filename);
             for (int y = 0; y < lines.Length; y++)
-            {
                 for (int x = 0; x < lines[y].Length; x++)
                 {
                     int boardX = startX + x;
@@ -133,10 +129,9 @@ namespace cli_life
                     if (boardX < Columns && boardY < Rows)
                         Cells[boardX, boardY].IsAlive = lines[y][x] == '1';
                 }
-            }
         }
 
-        // --- New: Count alive cells ---
+        // --- Новый: Подсчет живых клеток ---
         public int CountAliveCells()
         {
             return Cells.Cast<Cell>().Count(c => c.IsAlive);
@@ -179,8 +174,8 @@ namespace cli_life
         {
             LoadSettings("settings.json");
 
-            // Example: load figure at top-left corner
-            board.LoadFigureFromFile("glider.txt", 1, 1);
+            // Загружаем фигуру в левый верхний угол
+            board.LoadFigureFromFile("Figures/glider.txt", 1, 1);
 
             while (true)
             {
