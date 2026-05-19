@@ -11,4 +11,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Life\Life.csproj" />
   </ItemGroup>
+  <ItemGroup>
+  <Compile Remove="..\Life\Program.cs" />
+  <ProjectReference Include="..\Life\Life.csproj">
+    <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+  </ProjectReference>
+</ItemGroup>
 </Project> 

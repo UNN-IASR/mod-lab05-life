@@ -59,17 +59,14 @@ namespace Life
 
         public string Classify()
         {
-            // Bounding box of the cluster
             int minR = Cells.Min(c => c.Row), maxR = Cells.Max(c => c.Row);
             int minC = Cells.Min(c => c.Col), maxC = Cells.Max(c => c.Col);
             int h = maxR - minR + 1, w = maxC - minC + 1;
 
-            // Normalise positions
             var norm = Cells.Select(c => (c.Row - minR, c.Col - minC))
                             .OrderBy(c => c.Item1).ThenBy(c => c.Item2)
                             .ToList();
 
-            // Known stable figures
             if (MatchesBlock(norm, h, w)) return "Block";
             if (MatchesBeehive(norm, h, w)) return "Beehive";
             if (MatchesLoaf(norm, h, w)) return "Loaf";
@@ -131,17 +128,13 @@ namespace Life
                     _grid[r, c] = new Cell();
         }
 
-        // ── Accessors ─────────────────────────────────────────────────────
         public Cell GetCell(int row, int col) => _grid[row, col];
-
         public bool IsAlive(int row, int col) => _grid[row, col].IsAlive;
-
         public void SetAlive(int row, int col, bool alive) => _grid[row, col].IsAlive = alive;
 
         public int CountAlive() =>
             Enumerable.Range(0, Rows).Sum(r => Enumerable.Range(0, Cols).Count(c => _grid[r, c].IsAlive));
 
-        // ── Randomise ─────────────────────────────────────────────────────
         public void Randomize(double density)
         {
             for (int r = 0; r < Rows; r++)
@@ -150,7 +143,6 @@ namespace Life
             Generation = 0;
         }
 
-        // ── Step ──────────────────────────────────────────────────────────
         public void Step()
         {
             var next = new Cell[Rows, Cols];
@@ -179,7 +171,6 @@ namespace Life
             return count;
         }
 
-        // ── Element detection ────────────────────────────────────────────
         public List<Element> FindElements()
         {
             bool[,] visited = new bool[Rows, Cols];
@@ -221,7 +212,6 @@ namespace Life
             }
         }
 
-        // ── Stable detection ─────────────────────────────────────────────
         public bool IsStable(int prevAlive, int threshold, ref int stableCount)
         {
             int cur = CountAlive();
@@ -230,7 +220,6 @@ namespace Life
             return stableCount >= threshold;
         }
 
-        // ── Save / Load ───────────────────────────────────────────────────
         public void SaveToFile(string path)
         {
             var sb = new StringBuilder();
@@ -265,11 +254,10 @@ namespace Life
             return board;
         }
 
-        // ── Render ────────────────────────────────────────────────────────
         public string Render()
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"Generation: {Generation}  Alive: {CountAlive()}");
+            sb.AppendLine($"Поколение: {Generation}  Живых: {CountAlive()}");
             sb.AppendLine(new string('─', Cols + 2));
             for (int r = 0; r < Rows; r++)
             {
@@ -284,13 +272,12 @@ namespace Life
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    //  RESEARCH — Task 2
+    //  RESEARCH
     // ─────────────────────────────────────────────────────────────────────────
     public static class Research
     {
         private static readonly Random _rng = new();
 
-        /// <summary>Run one trial: returns generation count when stable (or maxGen).</summary>
         public static int RunTrial(int rows, int cols, double density, int maxGen, int stableThreshold)
         {
             var board = new Board(rows, cols);
@@ -307,12 +294,11 @@ namespace Life
             return maxGen;
         }
 
-        /// <summary>Runs many trials across densities and returns (density, avgGen) pairs.</summary>
         public static List<(double Density, double AvgGen)> RunExperiment(
             int rows, int cols, int trialsPerDensity, int maxGen, int stableThreshold,
             Action<double>? progress = null)
         {
-            var densities = Enumerable.Range(1, 19).Select(i => i * 0.05).ToList(); // 5%..95%
+            var densities = Enumerable.Range(1, 19).Select(i => i * 0.05).ToList();
             var results = new List<(double, double)>();
 
             foreach (var d in densities)
@@ -326,7 +312,6 @@ namespace Life
             return results;
         }
 
-        /// <summary>Analyse board: count cells and clusters, classify clusters.</summary>
         public static string AnalyseBoard(Board board)
         {
             int alive = board.CountAlive();
@@ -335,10 +320,10 @@ namespace Life
                                      .OrderByDescending(g => g.Count());
 
             var sb = new StringBuilder();
-            sb.AppendLine($"Generation  : {board.Generation}");
-            sb.AppendLine($"Alive cells : {alive}");
-            sb.AppendLine($"Clusters    : {elements.Count}");
-            sb.AppendLine("─── Classification ───");
+            sb.AppendLine($"Поколение   : {board.Generation}");
+            sb.AppendLine($"Живых клеток: {alive}");
+            sb.AppendLine($"Кластеров   : {elements.Count}");
+            sb.AppendLine("─── Классификация ───");
             foreach (var g in classified)
                 sb.AppendLine($"  {g.Key,-18}: {g.Count(),4}");
             return sb.ToString();
@@ -346,7 +331,7 @@ namespace Life
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    //  PRESET COLONIES
+    //  PRESETS
     // ─────────────────────────────────────────────────────────────────────────
     public static class Presets
     {
@@ -405,7 +390,7 @@ namespace Life
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    //  PROGRAM (console application)
+    //  PROGRAM
     // ─────────────────────────────────────────────────────────────────────────
     public class Program
     {
@@ -418,7 +403,6 @@ namespace Life
             Directory.CreateDirectory(_dataDir);
             var settingsPath = Path.Combine(_dataDir, "settings.json");
 
-            // Create default settings file if missing
             if (!File.Exists(settingsPath)) _settings.Save(settingsPath);
             else _settings = Settings.Load(settingsPath);
 
@@ -429,26 +413,25 @@ namespace Life
             RunMenu();
         }
 
-        // ── MENU ─────────────────────────────────────────────────────────
         private static void RunMenu()
         {
             while (true)
             {
                 try { Console.Clear(); } catch { }
-                Console.WriteLine("╔══════════════════════════════╗");
-                Console.WriteLine("║   Game of Life — Lab 05      ║");
-                Console.WriteLine("╠══════════════════════════════╣");
-                Console.WriteLine("║  1. Run simulation           ║");
-                Console.WriteLine("║  2. Save state               ║");
-                Console.WriteLine("║  3. Load state               ║");
-                Console.WriteLine("║  4. Load preset colony       ║");
-                Console.WriteLine("║  5. Analyse board            ║");
-                Console.WriteLine("║  6. Run research experiment  ║");
-                Console.WriteLine("║  7. Show settings            ║");
-                Console.WriteLine("║  8. Edit settings            ║");
-                Console.WriteLine("║  0. Exit                     ║");
-                Console.WriteLine("╚══════════════════════════════╝");
-                Console.Write("Choice: ");
+                Console.WriteLine("╔════════════════════════════════════╗");
+                Console.WriteLine("║   Игра Жизнь — Лабораторная 05    ║");
+                Console.WriteLine("╠════════════════════════════════════╣");
+                Console.WriteLine("║  1. Запустить симуляцию            ║");
+                Console.WriteLine("║  2. Сохранить состояние            ║");
+                Console.WriteLine("║  3. Загрузить состояние            ║");
+                Console.WriteLine("║  4. Загрузить колонию-пресет       ║");
+                Console.WriteLine("║  5. Анализ поля                    ║");
+                Console.WriteLine("║  6. Провести исследование          ║");
+                Console.WriteLine("║  7. Показать настройки             ║");
+                Console.WriteLine("║  8. Изменить настройки             ║");
+                Console.WriteLine("║  0. Выход                          ║");
+                Console.WriteLine("╚════════════════════════════════════╝");
+                Console.Write("Выбор: ");
                 switch (Console.ReadLine()?.Trim())
                 {
                     case "1": RunSimulation(); break;
@@ -464,25 +447,24 @@ namespace Life
             }
         }
 
-        // ── 1. Simulation ──────────────────────────────────────────────
         private static void RunSimulation()
         {
-            Console.WriteLine($"Running up to {_settings.MaxGenerations} generations...\n");
+            Console.WriteLine($"Запуск симуляции до {_settings.MaxGenerations} поколений...\n");
             int prevAlive = _board.CountAlive(), stableCount = 0;
 
             for (int i = 0; i < _settings.MaxGenerations; i++)
             {
                 try { Console.Clear(); } catch { }
                 Console.WriteLine(_board.Render());
-                Console.WriteLine($"Generation {_board.Generation} / {_settings.MaxGenerations}");
+                Console.WriteLine($"Поколение {_board.Generation} / {_settings.MaxGenerations}");
                 _board.Step();
 
                 if (_board.IsStable(prevAlive, _settings.StableThreshold, ref stableCount))
                 {
                     try { Console.Clear(); } catch { }
                     Console.WriteLine(_board.Render());
-                    Console.WriteLine($"Stable state reached at generation {_board.Generation}.");
-                    Console.WriteLine("[Enter] to continue...");
+                    Console.WriteLine($"Стабильное состояние достигнуто на поколении {_board.Generation}.");
+                    Console.WriteLine("[Enter] для продолжения...");
                     Console.ReadLine();
                     return;
                 }
@@ -495,43 +477,40 @@ namespace Life
                 Thread.Sleep(_settings.DelayMs);
             }
 
-            Console.WriteLine($"\nStopped at generation {_board.Generation}. [Enter]");
+            Console.WriteLine($"\nОстановлено на поколении {_board.Generation}. [Enter]");
             Console.ReadLine();
         }
 
-        // ── 2. Save ────────────────────────────────────────────────────
         private static void SaveState()
         {
-            Console.Write("Filename (in ../Data/): ");
-            var name = Console.ReadLine()?.Trim() ?? "save";
+            Console.Write("Имя файла (в папке ../Data/): ");
+            var name = Console.ReadLine()?.Trim() ?? "сохранение";
             if (!name.EndsWith(".txt")) name += ".txt";
             var path = Path.Combine(_dataDir, name);
             _board.SaveToFile(path);
-            Console.WriteLine($"Saved → {path}  [Enter]");
+            Console.WriteLine($"Сохранено → {path}  [Enter]");
             Console.ReadLine();
         }
 
-        // ── 3. Load ────────────────────────────────────────────────────
         private static void LoadState()
         {
             var files = Directory.GetFiles(_dataDir, "*.txt").Where(f => !f.EndsWith("data.txt")).ToArray();
-            if (files.Length == 0) { Console.WriteLine("No save files found.  [Enter]"); Console.ReadLine(); return; }
-            Console.WriteLine("Files:");
+            if (files.Length == 0) { Console.WriteLine("Файлы сохранений не найдены. [Enter]"); Console.ReadLine(); return; }
+            Console.WriteLine("Файлы:");
             for (int i = 0; i < files.Length; i++) Console.WriteLine($"  {i + 1}. {Path.GetFileName(files[i])}");
-            Console.Write("Choose: ");
+            Console.Write("Выберите номер: ");
             if (int.TryParse(Console.ReadLine(), out int idx) && idx >= 1 && idx <= files.Length)
             {
                 _board = Board.LoadFromFile(files[idx - 1]);
-                Console.WriteLine("Loaded. [Enter]");
+                Console.WriteLine("Загружено. [Enter]");
             }
             Console.ReadLine();
         }
 
-        // ── 4. Presets ─────────────────────────────────────────────────
         private static void LoadPreset()
         {
-            Console.WriteLine("1. Glider  2. Blinker  3. Block  4. Beehive  5. Pulsar");
-            Console.Write("Choose: ");
+            Console.WriteLine("1. Глайдер  2. Мигалка  3. Блок  4. Улей  5. Пульсар");
+            Console.Write("Выберите: ");
             _board = Console.ReadLine()?.Trim() switch
             {
                 "1" => Presets.Glider(_settings.Rows, _settings.Cols),
@@ -541,11 +520,10 @@ namespace Life
                 "5" => Presets.Pulsar(_settings.Rows, _settings.Cols),
                 _   => _board
             };
-            Console.WriteLine("Preset loaded. [Enter]");
+            Console.WriteLine("Пресет загружен. [Enter]");
             Console.ReadLine();
         }
 
-        // ── 5. Analyse ─────────────────────────────────────────────────
         private static void AnalyseBoard()
         {
             try { Console.Clear(); } catch { }
@@ -553,90 +531,88 @@ namespace Life
             Console.ReadLine();
         }
 
-        // ── 6. Research experiment ─────────────────────────────────────
         private static void RunResearch()
-{
-    Console.WriteLine("\nRunning stability experiment (this may take a minute)...\n");
-    const int trials = 15;
-    var results = Research.RunExperiment(
-        _settings.Rows, _settings.Cols, trials,
-        _settings.MaxGenerations, _settings.StableThreshold,
-        d => Console.Write($"\r  Density {d:P0}...   "));
+        {
+            Console.WriteLine("\nЗапуск эксперимента по стабилизации (может занять минуту)...\n");
+            const int trials = 15;
+            var results = Research.RunExperiment(
+                _settings.Rows, _settings.Cols, trials,
+                _settings.MaxGenerations, _settings.StableThreshold,
+                d => Console.Write($"\r  Плотность {d:P0}...   "));
 
-    Console.WriteLine("\n\nResults:");
-    Console.WriteLine($"{"Density",10}  {"Avg Gen",10}");
-    Console.WriteLine(new string('─', 24));
-    foreach (var (d, avg) in results)
-        Console.WriteLine($"{d,10:P0}  {avg,10:F1}");
+            Console.WriteLine("\n\nРезультаты:");
+            Console.WriteLine($"{"Плотность",12}  {"Ср. поколение",14}");
+            Console.WriteLine(new string('─', 30));
+            foreach (var (d, avg) in results)
+                Console.WriteLine($"{d,12:P0}  {avg,14:F1}");
 
-    // Save data
-    var dataPath = Path.Combine(_dataDir, "data.txt");
-    var sb = new StringBuilder();
-    sb.AppendLine("# Density vs Average Stable Generation");
-    sb.AppendLine($"# Trials per density: {trials}");
-    sb.AppendLine($"# Grid: {_settings.Rows}x{_settings.Cols}");
-    sb.AppendLine("Density\tAvgGen");
-    foreach (var (d, avg) in results) sb.AppendLine($"{d:F2}\t{avg:F1}");
-    File.WriteAllText(dataPath, sb.ToString());
-    Console.WriteLine($"\nData saved → {dataPath}");
+            // Сохранение данных
+            var dataPath = Path.Combine(_dataDir, "data.txt");
+            var sb = new StringBuilder();
+            sb.AppendLine("# Плотность vs Среднее поколение стабилизации");
+            sb.AppendLine($"# Попыток на плотность: {trials}");
+            sb.AppendLine($"# Сетка: {_settings.Rows}x{_settings.Cols}");
+            sb.AppendLine("Density\tAvgGen");
+            foreach (var (d, avg) in results) sb.AppendLine($"{d:F2}\t{avg:F1}");
+            File.WriteAllText(dataPath, sb.ToString());
+            Console.WriteLine($"\nДанные сохранены → {dataPath}");
 
-    // Plot PNG через ScottPlot
-    var plotPath = Path.Combine(_dataDir, "plot.png");
-    try
-    {
-        var plt = new ScottPlot.Plot(800, 400);
-        double[] xs = results.Select(r => r.Density).ToArray();
-        double[] ys = results.Select(r => r.AvgGen).ToArray();
-        plt.AddScatterLines(xs, ys, System.Drawing.Color.SteelBlue, 2f);
-        plt.AddScatterPoints(xs, ys, System.Drawing.Color.SteelBlue, 8f);
-        plt.Title("Game of Life — Transition to Stable Phase");
-        plt.XLabel("Density");
-        plt.YLabel("Average generation");
-        plt.SaveFig(plotPath);
-        Console.WriteLine($"Plot saved → {plotPath}");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine($"Plot error: {ex.Message}");
-    }
+            // График PNG
+            var plotPath = Path.Combine(_dataDir, "plot.png");
+            try
+            {
+                var plt = new ScottPlot.Plot(800, 400);
+                double[] xs = results.Select(r => r.Density).ToArray();
+                double[] ys = results.Select(r => r.AvgGen).ToArray();
+                plt.AddScatterLines(xs, ys, System.Drawing.Color.SteelBlue, 2f);
+                plt.AddScatterPoints(xs, ys, System.Drawing.Color.SteelBlue, 8f);
+                plt.Title("Игра Жизнь — Переход в стабильную фазу");
+                plt.XLabel("Плотность");
+                plt.YLabel("Среднее поколение");
+                plt.SaveFig(plotPath);
+                Console.WriteLine($"График сохранён → {plotPath}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка графика: {ex.Message}");
+            }
 
-    // ASCII chart
-    Console.WriteLine("\nASCII chart (Density → Avg Gen):");
-    double maxGen = results.Max(r => r.AvgGen);
-    foreach (var (d, avg) in results)
-    {
-        int bars = (int)(avg / maxGen * 40);
-        Console.WriteLine($" {d:P0} │{new string('█', bars)}{new string('░', 40 - bars)} {avg:F0}");
-    }
+            // ASCII-график
+            Console.WriteLine("\nASCII-график (Плотность → Ср. поколение):");
+            double maxGen = results.Max(r => r.AvgGen);
+            foreach (var (d, avg) in results)
+            {
+                int bars = (int)(avg / maxGen * 40);
+                Console.WriteLine($" {d:P0} │{new string('█', bars)}{new string('░', 40 - bars)} {avg:F0}");
+            }
 
-    Console.WriteLine("\n[Enter] to continue...");
-    Console.ReadLine();
-}
+            Console.WriteLine("\n[Enter] для продолжения...");
+            Console.ReadLine();
+        }
 
-        // ── 7–8. Settings ─────────────────────────────────────────────
         private static void ShowSettings()
         {
             try { Console.Clear(); } catch { }
-            Console.WriteLine($"Rows={_settings.Rows}  Cols={_settings.Cols}");
-            Console.WriteLine($"Delay={_settings.DelayMs}ms  Density={_settings.InitialDensity:P0}");
-            Console.WriteLine($"MaxGenerations={_settings.MaxGenerations}  StableThreshold={_settings.StableThreshold}");
+            Console.WriteLine($"Строки={_settings.Rows}  Столбцы={_settings.Cols}");
+            Console.WriteLine($"Задержка={_settings.DelayMs}мс  Плотность={_settings.InitialDensity:P0}");
+            Console.WriteLine($"МаксПоколений={_settings.MaxGenerations}  ПорогСтабильности={_settings.StableThreshold}");
             Console.ReadLine();
         }
 
         private static void EditSettings()
         {
             var path = Path.Combine(_dataDir, "settings.json");
-            Console.WriteLine("Open settings.json in editor? (y/n): ");
-            if (Console.ReadLine()?.Trim().ToLower() == "y")
+            Console.WriteLine("Открыть settings.json в редакторе? (д/н): ");
+            if (Console.ReadLine()?.Trim().ToLower() == "д")
             {
                 _settings.Save(path);
-                Console.WriteLine($"File: {Path.GetFullPath(path)}");
-                Console.WriteLine("Edit and save, then press [Enter] to reload.");
+                Console.WriteLine($"Файл: {Path.GetFullPath(path)}");
+                Console.WriteLine("Отредактируйте и сохраните, затем нажмите [Enter] для перезагрузки.");
                 Console.ReadLine();
                 _settings = Settings.Load(path);
                 _board = new Board(_settings.Rows, _settings.Cols);
                 _board.Randomize(_settings.InitialDensity);
-                Console.WriteLine("Settings reloaded. [Enter]");
+                Console.WriteLine("Настройки перезагружены. [Enter]");
             }
             Console.ReadLine();
         }
